@@ -10,14 +10,22 @@
 <body>
 
 <div class="container py-4">
-    <!-- 頂部橫幅 -->
+    <!-- 頂部橫幅與會員狀態列 -->
     <div class="hero-banner d-flex flex-column flex-md-row justify-content-between align-items-md-center">
         <div>
             <h1 class="fw-bold mb-1">🛒 校園二手拍賣交易平台</h1>
-            <p class="mb-0 opacity-75">Python Flask + SQLite 關聯式資料庫實作系統（學號：C113152308）</p>
+            <p class="mb-0 opacity-75">Python Flask + SQLite 會員驗證與拍賣媒合系統（學號：C113152308）</p>
         </div>
-        <div class="mt-3 mt-md-0">
-            <span class="badge bg-light text-primary fs-6 px-3 py-2">即時資料庫連線中</span>
+        <div class="mt-3 mt-md-0 d-flex align-items-center gap-2">
+            {% if current_user %}
+                <span class="badge bg-light text-primary fs-6 px-3 py-2">
+                    👤 {{ display_name }} ({{ current_user }})
+                </span>
+                <a href="/logout" class="btn btn-outline-light btn-sm fw-bold">登出</a>
+            {% else %}
+                <a href="/login" class="btn btn-light text-primary fw-bold px-3">登入</a>
+                <a href="/register" class="btn btn-outline-light fw-bold px-3">免費註冊</a>
+            {% endif %}
         </div>
     </div>
 
@@ -44,65 +52,78 @@
     </div>
 
     <div class="row g-4">
-        <!-- 左側：賣家刊登表單 -->
+        <!-- 左側：賣家刊登區（需登入） -->
         <div class="col-lg-4">
             <div class="card shadow-sm border-0 rounded-3">
                 <div class="card-header bg-primary text-white fw-bold py-3">
                     ➕ 我要刊登二手商品
                 </div>
                 <div class="card-body">
-                    <form action="/add" method="POST">
-                        <div class="mb-3">
-                            <label class="form-label fw-semibold">商品名稱 *</label>
-                            <input type="text" name="title" class="form-control" placeholder="例如：二手工程計算機" required>
-                        </div>
-                        <div class="row g-2 mb-3">
-                            <div class="col-6">
-                                <label class="form-label fw-semibold">商品分類 *</label>
-                                <select name="category" class="form-select">
-                                    <option value="3C電子">3C電子</option>
-                                    <option value="課本書籍">課本書籍</option>
-                                    <option value="生活家電">生活家電</option>
-                                    <option value="交通工具">交通工具</option>
-                                    <option value="其他">其他</option>
-                                </select>
+                    {% if current_user %}
+                        <form action="/add" method="POST">
+                            <div class="alert alert-light border py-2 small mb-3">
+                                刊登身分：<strong>{{ display_name }}</strong> (<code>{{ current_user }}</code>)
                             </div>
-                            <div class="col-6">
-                                <label class="form-label fw-semibold">商品新舊 *</label>
-                                <select name="condition" class="form-select">
-                                    <option value="全新未拆">全新未拆</option>
-                                    <option value="九成新" selected>九成新</option>
-                                    <option value="八成新">八成新</option>
-                                    <option value="七成新">七成新</option>
-                                </select>
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold">商品名稱 *</label>
+                                <input type="text" name="title" class="form-control" placeholder="例如：二手工程計算機" required>
+                            </div>
+                            <div class="row g-2 mb-3">
+                                <div class="col-6">
+                                    <label class="form-label fw-semibold">商品分類 *</label>
+                                    <select name="category" class="form-select">
+                                        <option value="3C電子">3C電子</option>
+                                        <option value="課本書籍">課本書籍</option>
+                                        <option value="生活家電">生活家電</option>
+                                        <option value="交通工具">交通工具</option>
+                                        <option value="其他">其他</option>
+                                    </select>
+                                </div>
+                                <div class="col-6">
+                                    <label class="form-label fw-semibold">商品新舊 *</label>
+                                    <select name="condition" class="form-select">
+                                        <option value="全新未拆">全新未拆</option>
+                                        <option value="九成新" selected>九成新</option>
+                                        <option value="八成新">八成新</option>
+                                        <option value="七成新">七成新</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold">期望售價 (NT$) *</label>
+                                <input type="number" name="price" class="form-control" min="0" placeholder="例如：300" required>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold">商品狀況描述</label>
+                                <textarea name="description" class="form-control" rows="2" placeholder="說明附帶配件、面交地點等..."></textarea>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold">聯絡方式 (LINE / 電話) *</label>
+                                <input type="text" name="contact" class="form-control" placeholder="僅限成交買家登入後可見" required>
+                                <div class="form-text text-muted">🔒 為保護隱私，僅成交買家與您本人登入後可檢視聯絡方式。</div>
+                            </div>
+                            <button type="submit" class="btn btn-primary w-100 fw-bold py-2">確認刊登商品</button>
+                        </form>
+                    {% else %}
+                        <div class="text-center py-4">
+                            <div class="fs-1 mb-2">🔒</div>
+                            <h5 class="fw-bold">請先登入會員</h5>
+                            <p class="text-muted small mb-3">登入帳號後即可刊登二手商品、下單購買並解鎖賣家聯絡方式。</p>
+                            <div class="d-grid gap-2">
+                                <a href="/login" class="btn btn-primary fw-bold">前往登入</a>
+                                <a href="/register" class="btn btn-outline-secondary">註冊新帳號</a>
+                            </div>
+                            <div class="mt-3 pt-3 border-top text-muted small">
+                                測試帳號：<code>demo</code> / 密碼：<code>1234</code>
                             </div>
                         </div>
-                        <div class="mb-3">
-                            <label class="form-label fw-semibold">期望售價 (NT$) *</label>
-                            <input type="number" name="price" class="form-control" min="0" placeholder="例如：300" required>
-                        </div>
-                        <div class="mb-3">
-                            <label class="form-label fw-semibold">商品狀況描述</label>
-                            <textarea name="description" class="form-control" rows="2" placeholder="說明附帶配件、面交地點等..."></textarea>
-                        </div>
-                        <div class="mb-3">
-                            <label class="form-label fw-semibold">賣家稱呼 *</label>
-                            <input type="text" name="seller_name" class="form-control" placeholder="例如：邱同學" required>
-                        </div>
-                        <div class="mb-3">
-                            <label class="form-label fw-semibold">聯絡方式 (LINE / 電話) *</label>
-                            <input type="text" name="contact" class="form-control" placeholder="買家按下購買後才會解鎖顯示" required>
-                            <div class="form-text text-muted">🔒 未售出前系統會自動遮罩您的聯絡資訊。</div>
-                        </div>
-                        <button type="submit" class="btn btn-primary w-100 fw-bold py-2">確認刊登商品</button>
-                    </form>
+                    {% endif %}
                 </div>
             </div>
         </div>
 
         <!-- 右側：搜尋篩選與商品列表 -->
         <div class="col-lg-8">
-            <!-- 搜尋與分類列 -->
             <div class="card shadow-sm border-0 rounded-3 p-3 mb-3">
                 <form action="/" method="GET" class="row g-2 mb-3">
                     <input type="hidden" name="category" value="{{ current_category }}">
@@ -153,24 +174,45 @@
 
                             <div class="d-flex justify-content-between align-items-center text-muted small mt-2">
                                 <span>賣家：<strong>{{ item.seller_name }}</strong></span>
-                                <a href="/delete/{{ item.id }}" class="text-danger text-decoration-none"
-                                   onclick="return confirmDelete('{{ item.title }}');">🗑️ 下架</a>
+                                {% if current_user == item.seller_username %}
+                                    <a href="/delete/{{ item.id }}" class="text-danger text-decoration-none"
+                                       onclick="return confirmDelete('{{ item.title }}');">🗑️ 下架</a>
+                                {% endif %}
                             </div>
 
                             <hr class="my-2">
 
+                            <!-- 隱私與購買權限判斷 -->
                             {% if item.is_sold == 0 %}
-                                <div class="d-flex justify-content-between align-items-center">
-                                    <span class="text-muted small">🔒 購買後解鎖聯絡方式</span>
-                                    <a href="/buy/{{ item.id }}" class="btn btn-success btn-sm fw-bold px-3"
-                                       onclick="return confirmPurchase('{{ item.title }}');">
-                                        立即購買
-                                    </a>
-                                </div>
+                                {% if not current_user %}
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <span class="text-muted small">🔒 登入並購買後解鎖聯絡方式</span>
+                                        <a href="/login" class="btn btn-outline-primary btn-sm fw-bold px-3">登入購買</a>
+                                    </div>
+                                {% elif current_user == item.seller_username %}
+                                    <div class="alert alert-light border mb-0 py-2 small text-center text-muted">
+                                        📢 您是此商品賣家（聯絡資訊：{{ item.contact }}）
+                                    </div>
+                                {% else %}
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <span class="text-muted small">🔒 購買後僅對您解鎖聯絡方式</span>
+                                        <a href="/buy/{{ item.id }}" class="btn btn-success btn-sm fw-bold px-3"
+                                           onclick="return confirmPurchase('{{ item.title }}');">
+                                            立即購買
+                                        </a>
+                                    </div>
+                                {% endif %}
                             {% else %}
-                                <div class="alert alert-success mb-0 py-2 small">
-                                    <strong>🔓 已成交！聯絡方式：</strong> {{ item.contact }}
-                                </div>
+                                {% if current_user and (current_user == item.buyer_username or current_user == item.seller_username) %}
+                                    <div class="alert alert-success mb-0 py-2 small">
+                                        <div><strong>🔓 已成交（買家：{{ item.buyer_username }}）</strong></div>
+                                        <div><strong>賣家聯絡方式：</strong>{{ item.contact }}</div>
+                                    </div>
+                                {% else %}
+                                    <div class="alert alert-secondary mb-0 py-2 small text-center">
+                                        🔒 已售出（僅買賣雙方登入後可見聯絡方式）
+                                    </div>
+                                {% endif %}
                             {% endif %}
                         </div>
                     </div>
