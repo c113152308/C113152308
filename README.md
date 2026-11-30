@@ -1,16 +1,24 @@
-## Hi there 👋
+# 🛒 二手拍賣交易平台
 
-<!--
-**c113152308/C113152308** is a ✨ _special_ ✨ repository because its `README.md` (this file) appears on your GitHub profile.
+軟體工程課程作業（NKUST 115-1），使用 Python Flask 與 SQLite 資料庫實作的簡易線上拍賣與媒合網站。
 
-Here are some ideas to get you started:
+## ✨ 系統功能
+* **商品刊登（Create）：** 賣家可填寫商品名稱、價格、商品描述、賣家稱呼與聯絡方式（LINE / 電話）並上架至資料庫。
+* **商品瀏覽（Read）：** 首頁即時讀取資料庫，顯示所有拍賣商品與目前狀態（販售中 / 已售出）。
+* **隱私保護與購買解鎖（Update）：** 商品未售出前會自動隱藏賣家聯絡資訊；買家點擊「立即購買」確認後，系統會將資料庫狀態更新為已售出，並解鎖顯示賣家聯絡方式。
 
-- 🔭 I’m currently working on ...
-- 🌱 I’m currently learning ...
-- 👯 I’m looking to collaborate on ...
-- 🤔 I’m looking for help with ...
-- 💬 Ask me about ...
-- 📫 How to reach me: ...
-- 😄 Pronouns: ...
-- ⚡ Fun fact: ...
--->
+## 🛠️ 使用技術
+* **後端框架：** Python 3 / Flask
+* **資料庫：** SQLite (`auction.db`)
+* **前端介面：** HTML5 / Bootstrap 5
+
+## 🚀 執行方式
+1. 安裝 Flask 套件：
+   ```bash
+   pip install flask
+   ```
+2. 啟動網站伺服器：
+   ```bash
+   python app.py
+   ```
+3. 開啟瀏覽器前往 `http://127.0.0.1:5000` 即可操作。
